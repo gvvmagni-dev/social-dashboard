@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Osservatorio Social</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.0/chart.umd.min.js" crossorigin="anonymous"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EEF1EE;
+    --panel:#FFFFFF;
+    --ink:#171F2B;
+    --ink-soft:#5B6472;
+    --ink-faint:#8A93A0;
+    --hairline:#E2E6E2;
+    --civic:#2C3E70;
+    --civic-soft:#E8EBF3;
+    --gold:#B9832A;
+    --gold-soft:#FBF2E1;
+    --ig:#C1366E;
+    --li:#0A66C2;
+    --wa:#1E9E5A;
+    --up:#1E8A5A;
+    --down:#C4432B;
+    --radius:14px;
+    --shadow: 0 1px 2px rgba(23,31,43,0.04), 0 6px 20px rgba(23,31,43,0.05);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  @keyframes riseIn{
+    from{opacity:0; transform:translateY(8px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+
+  .wrap{max-width:1180px; margin:0 auto; padding:36px 32px 90px;}
+
+  header.top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:16px;
+    margin-bottom:28px;
+    flex-wrap:wrap;
+  }
+  .brand-eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--civic);
+    font-weight:600;
+    margin-bottom:6px;
+  }
+  header.top h1{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:32px;
+    font-weight:600;
+    margin:0;
+    letter-spacing:-0.01em;
+  }
+  .meta{
+    text-align:right;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;
+    color:var(--ink-faint);
+    line-height:1.6;
+  }
+  .meta strong{color:var(--civic);}
+
+  /* ---- Insight strip: the signature element ---- */
+  .insights{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(240px,1fr));
+    gap:12px;
+    margin-bottom:36px;
+  }
+  .insight-card{
+    background:var(--gold-soft);
+    border:1px solid #EBD9AF;
+    border-radius:var(--radius);
+    padding:16px 18px;
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    animation:riseIn .5s ease both;
+  }
+  .insight-card.tone-up{background:#EAF6EF; border-color:#BFE3CC;}
+  .insight-card.tone-down{background:#FBEDEA; border-color:#F1C4B8;}
+  .insight-card .icon{font-size:20px; line-height:1;}
+  .insight-card p{margin:0; font-size:13.5px; line-height:1.5; color:var(--ink);}
+  .insight-card p b{font-weight:600;}
+  .insight-tag{
+    display:block;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:9px;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--ink-faint);
+    margin-bottom:3px;
+  }
+
+  /* ---- Overview row ---- */
+  .section-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    margin:0 0 12px;
+  }
+  .overview-grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:16px;
+    margin-bottom:40px;
+    min-width:0;
+  }
+  .overview-card{
+    background:var(--panel);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:20px 20px 8px;
+    cursor:pointer;
+    border:1px solid transparent;
+    transition:transform .15s ease, box-shadow .15s ease;
+    animation:riseIn .5s ease both;
+    min-width:0;
+    overflow:hidden;
+  }
+  .overview-card:hover{transform:translateY(-2px); box-shadow:0 4px 10px rgba(23,31,43,0.08), 0 14px 28px rgba(23,31,43,0.08);}
+  .overview-card:focus-visible{outline:2px solid var(--civic); outline-offset:2px;}
+  .oc-top{display:flex; justify-content:space-between; align-items:center;}
+  .oc-dot{width:9px; height:9px; border-radius:50%; display:inline-block; margin-right:8px;}
+  .oc-name{font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:15px; display:flex; align-items:center;}
+  .oc-delta{font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:600; padding:3px 8px; border-radius:20px;}
+  .oc-delta.up{color:var(--up); background:#E7F5EC;}
+  .oc-delta.down{color:var(--down); background:#FBEAE7;}
+  .oc-value{font-family:'IBM Plex Mono',monospace; font-size:30px; font-weight:600; margin:10px 0 2px;}
+  .oc-label{font-size:11.5px; color:var(--ink-faint); margin-bottom:10px;}
+  .oc-spark-wrap{position:relative; height:52px; width:100%; margin-top:6px;}
+  .oc-spark-wrap canvas{position:absolute; top:0; left:0; width:100% !important; height:100% !important;}
+  .oc-momentum{font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--ink-faint); margin-top:8px; padding-bottom:14px;}
+  .oc-momentum.up{color:var(--up);}
+  .oc-momentum.down{color:var(--down);}
+  .oc-medal{margin-right:6px; font-size:14px;}
+  .oc-second{font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--ink-soft); margin-top:2px;}
+  .oc-second b{color:var(--ink); font-weight:600;}
+  .oc-perf{font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--civic); margin-top:2px; font-weight:600;}
+  .oc-bench{font-family:'IBM Plex Mono',monospace; font-size:10.5px; margin-top:4px; font-weight:600;}
+  .oc-bench.up{color:var(--up);}
+  .oc-bench.down{color:var(--down);}
+
+  /* ---- Tabs ---- */
+  .tabs{display:flex; gap:8px; margin-bottom:18px;}
+  .tab{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:13.5px;
+    font-weight:600;
+    padding:9px 18px;
+    cursor:pointer;
+    background:var(--panel);
+    color:var(--ink-soft);
+    border:1px solid var(--hairline);
+    border-radius:999px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .tab .oc-dot{margin-right:0;}
+  .tab.active{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .tab.active .oc-dot{box-shadow:0 0 0 2px rgba(255,255,255,0.35);}
+  .tab:focus-visible{outline:2px solid var(--civic); outline-offset:2px;}
+
+  .panel{display:none; animation:riseIn .4s ease both;}
+  .panel.active{display:block;}
+
+  .kpi-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:12px;
+    margin-bottom:20px;
+    min-width:0;
+  }
+  .kpi-card{
+    background:var(--panel);
+    border-radius:12px;
+    box-shadow:var(--shadow);
+    padding:16px 16px 14px;
+  }
+  .kpi-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--ink-faint);
+    margin-bottom:8px;
+    min-height:24px;
+  }
+  .kpi-value{font-family:'IBM Plex Mono',monospace; font-size:24px; font-weight:600;}
+  .kpi-delta{font-family:'IBM Plex Mono',monospace; font-size:11.5px; margin-top:6px; font-weight:600;}
+
+  .chart-row{
+    display:grid;
+    grid-template-columns:1.4fr 1fr;
+    gap:16px;
+    margin-bottom:20px;
+    min-width:0;
+  }
+  .chart-box{
+    background:var(--panel);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:18px 18px 10px;
+    min-width:0;
+    overflow:hidden;
+  }
+  .chart-box h3{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:14.5px;
+    font-weight:600;
+    margin:0 0 12px;
+  }
+  .chart-canvas-wrap{position:relative; height:240px; width:100%;}
+  .chart-canvas-wrap canvas{position:absolute; top:0; left:0; width:100% !important; height:100% !important;}
+
+  details.data-table{
+    background:var(--panel);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:4px 18px;
+    margin-bottom:8px;
+  }
+  details.data-table summary{
+    cursor:pointer;
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;
+    font-size:13.5px;
+    padding:14px 0;
+    list-style:none;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  details.data-table summary::-webkit-details-marker{display:none;}
+  details.data-table summary::after{content:'▾'; color:var(--ink-faint); transition:transform .2s;}
+  details.data-table[open] summary::after{transform:rotate(180deg);}
+  details.data-table .table-wrap{overflow-x:auto; padding-bottom:16px;}
+
+  table{width:100%; border-collapse:collapse; font-family:'IBM Plex Mono',monospace; font-size:11.5px;}
+  th,td{padding:8px 10px; border-bottom:1px solid var(--hairline); text-align:right; white-space:nowrap;}
+  th:first-child,td:first-child{text-align:left;}
+  th{font-weight:600; color:var(--ink-faint); font-size:10px; text-transform:uppercase; letter-spacing:.04em;}
+  tr:hover td{background:var(--paper);}
+
+  .accent-ig .kpi-value{color:var(--ig);}
+  .accent-li .kpi-value{color:var(--li);}
+  .accent-wa .kpi-value{color:var(--wa);}
+
+  footer.foot{
+    margin-top:40px;
+    padding-top:18px;
+    border-top:1px solid var(--hairline);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--ink-faint);
+  }
+
+  .kpi-hero-row{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:12px;
+    margin-bottom:10px;
+    min-width:0;
+  }
+  .kpi-hero, .kpi-highlight{
+    background:var(--panel);
+    border-radius:16px;
+    box-shadow:var(--shadow);
+    padding:20px 20px 16px;
+    border-top:4px solid transparent;
+    min-width:0;
+  }
+  .kpi-hero .kpi-label, .kpi-highlight .kpi-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--ink-faint);
+    margin-bottom:8px;
+  }
+  .kpi-hero .kpi-value, .kpi-highlight .kpi-value{font-family:'Space Grotesk',sans-serif; font-size:28px; font-weight:700; line-height:1;}
+  .kpi-hero .kpi-delta, .kpi-highlight .kpi-delta{font-family:'IBM Plex Mono',monospace; font-size:12px; margin-top:8px; font-weight:600;}
+  .kpi-hero .kpi-sub{font-size:12px; color:var(--ink-faint); margin-top:2px;}
+
+  .kpi-secondary-row{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(115px,1fr));
+    gap:8px;
+    margin-bottom:22px;
+    min-width:0;
+  }
+  .kpi-secondary{
+    background:var(--panel);
+    border:1px solid var(--hairline);
+    border-radius:10px;
+    padding:10px 12px;
+    min-width:0;
+  }
+  .kpi-secondary .kpi-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:9.5px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    color:var(--ink-faint);
+    margin-bottom:4px;
+  }
+  .kpi-secondary .kpi-value{font-family:'IBM Plex Mono',monospace; font-size:16px; font-weight:600;}
+  .kpi-secondary .kpi-delta{font-family:'IBM Plex Mono',monospace; font-size:10px; margin-top:2px; font-weight:600;}
+  .chart-box .chart-sub{font-size:11.5px; color:var(--ink-faint); margin:-8px 0 12px;}
+  .legend-row{display:flex; gap:14px; margin:-6px 0 12px; flex-wrap:wrap;}
+  .legend-item{display:flex; align-items:center; gap:6px; font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--ink-soft);}
+  .legend-dot{width:8px;height:8px;border-radius:2px;display:inline-block;}
+
+  .health-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    font-weight:600;
+    padding:3px 9px;
+    border-radius:20px;
+    margin-left:8px;
+  }
+  .health-badge.green{background:#E7F5EC; color:var(--up);}
+  .health-badge.yellow{background:#FDF3DC; color:#9C7A1E;}
+  .health-badge.red{background:#FBEAE7; color:var(--down);}
+  .health-badge.grey{background:#EEF0EE; color:var(--ink-faint);}
+
+  .channel-comment{
+    background:var(--civic-soft);
+    border:1px solid #C9D3E8;
+    border-radius:var(--radius);
+    padding:16px 18px;
+    margin-bottom:20px;
+    font-size:13.5px;
+    line-height:1.65;
+    color:var(--ink);
+  }
+  .channel-comment b{font-weight:600;}
+  .channel-comment .cc-head{display:flex; align-items:center; margin-bottom:10px;}
+  .channel-comment .cc-head strong{font-family:'Space Grotesk',sans-serif; font-size:13.5px;}
+  .cc-section{margin-bottom:10px;}
+  .cc-section:last-of-type{margin-bottom:0;}
+  .cc-section p{margin:0;}
+  .cc-tag{
+    display:block;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10px;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--civic);
+    margin-bottom:3px;
+  }
+  .benchmark-note{font-size:10.5px; color:var(--ink-faint); margin-top:10px; line-height:1.5;}
+  .chart-peak-note{font-size:11.5px; color:var(--ink-faint); margin:-8px 0 12px;}
+  .chart-peak-note b{color:var(--ink);}
+
+  .range-filter{display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap;}
+  .range-pill{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    font-weight:600;
+    padding:5px 13px;
+    border-radius:20px;
+    border:1px solid var(--hairline);
+    background:var(--panel);
+    color:var(--ink-soft);
+    cursor:pointer;
+  }
+  .range-pill.active{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .range-pill:focus-visible{outline:2px solid var(--civic); outline-offset:2px;}
+
+  @media (max-width:820px){
+    .kpi-hero-row{grid-template-columns:1fr;}
+    .overview-grid{grid-template-columns:1fr;}
+    .chart-row{grid-template-columns:1fr;}
+    header.top{flex-direction:column;}
+    .meta{text-align:left;}
+    .wrap{padding:24px 18px 70px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <div class="brand-eyebrow">Comune — comunicazione digitale</div>
+      <h1>Osservatorio Social</h1>
+    </div>
+    <div class="meta">
+      Dati al <strong>3 luglio 2026</strong><br>
+      Per aggiornare: chiedi a Claude "aggiorna la dashboard"
+    </div>
+  </header>
+
+  <div id="debugBanner" style="display:none; margin-bottom:20px; padding:12px 16px; background:#FBEAE7; border:1px solid var(--down); border-radius:10px; font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:#7A2A1B; white-space:pre-wrap;"></div>
+
+  <p class="section-label">Il mese in breve</p>
+  <div class="insights" id="insights"></div>
+
+  <p class="section-label">Vista d'insieme</p>
+  <div class="overview-grid" id="overview"></div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-tab="ig"><span class="oc-dot" style="background:var(--ig)"></span>Instagram</button>
+    <button class="tab" data-tab="li"><span class="oc-dot" style="background:var(--li)"></span>LinkedIn</button>
+    <button class="tab" data-tab="wa"><span class="oc-dot" style="background:var(--wa)"></span>WhatsApp</button>
+  </div>
+
+  <div class="panel active" id="panel-ig"><div id="content-ig"></div></div>
+  <div class="panel" id="panel-li"><div id="content-li"></div></div>
+  <div class="panel" id="panel-wa"><div id="content-wa"></div></div>
+
+  <footer class="foot">Osservatorio Social · generato da Claude a partire dal Google Sheet "KPI_SOCIAL"</footer>
+
+</div>
+
+<script>
+const CHANNELS = {
+  ig: { name:'Instagram', color:'#C1366E', kpis:['Followers','Δ','Reach','Post','Contenuti','Engagement','Condivisioni','Reazioni (likes)'], pctKeys:['Engagement'] },
+  li: { name:'LinkedIn', color:'#0A66C2', kpis:['Followers','Δ','Reach','Click','Contenuti','Impressioni','Engagement','Condivisioni','Reazioni (likes)','Commenti'], pctKeys:['Engagement'] },
+  wa: { name:'WhatsApp', color:'#1E9E5A', kpis:['Account reached','Account reached | Followers','Account reached | Non-Followers','Net follows','Follows','Unfollows','Followers','Δ'], pctKeys:['Δ'] }
+};
+
+const RAW_DATA = {"ig":[{"Periodo":"Settembre 24","Followers":18859.0,"Δ":202.0,"Reach":28794.0,"Post":7.0,"Contenuti":14.0,"Engagement":1.21,"Condivisioni":21.0,"Reazioni (likes)":1149.0},{"Periodo":"Ottobre 24","Followers":19201.0,"Δ":476.0,"Reach":71002.0,"Post":18.0,"Contenuti":26.0,"Engagement":5.54,"Condivisioni":161.0,"Reazioni (likes)":5041.0},{"Periodo":"Novembre 24","Followers":19669.0,"Δ":633.0,"Reach":97453.0,"Post":16.0,"Contenuti":46.0,"Engagement":7.28,"Condivisioni":208.0,"Reazioni (likes)":6406.0},{"Periodo":"Dicembre 24","Followers":20177.0,"Δ":624.0,"Reach":115666.0,"Post":19.0,"Contenuti":77.0,"Engagement":5.19,"Condivisioni":212.0,"Reazioni (likes)":4624.0},{"Periodo":"Gennaio 25","Followers":20683.0,"Δ":631.0,"Reach":114205.0,"Post":21.0,"Contenuti":73.0,"Engagement":5.89,"Condivisioni":80.0,"Reazioni (likes)":6586.0},{"Periodo":"Febbraio 25","Followers":21091.0,"Δ":528.0,"Reach":96021.0,"Post":19.0,"Contenuti":83.0,"Engagement":5.73,"Condivisioni":110.0,"Reazioni (likes)":3676.0},{"Periodo":"Marzo 25","Followers":21646.0,"Δ":639.0,"Reach":137409.0,"Post":19.0,"Contenuti":119.0,"Engagement":8.76,"Condivisioni":228.0,"Reazioni (likes)":7947.0},{"Periodo":"Aprile 25","Followers":22198.0,"Δ":552.0,"Reach":115045.0,"Post":20.0,"Contenuti":189.0,"Engagement":6.82,"Condivisioni":121.0,"Reazioni (likes)":6155.0},{"Periodo":"Maggio 25","Followers":22877.0,"Δ":679.0,"Reach":146460.0,"Post":22.0,"Contenuti":157.0,"Engagement":7.04,"Condivisioni":162.0,"Reazioni (likes)":7867.0},{"Periodo":"Giugno 25","Followers":23861.0,"Δ":984.0,"Reach":153935.0,"Post":19.0,"Contenuti":93.0,"Engagement":8.95,"Condivisioni":105.0,"Reazioni (likes)":8069.0},{"Periodo":"Luglio 25","Followers":24579.0,"Δ":718.0,"Reach":137907.0,"Post":18.0,"Contenuti":189.0,"Engagement":5.56,"Condivisioni":89.0,"Reazioni (likes)":5466.0},{"Periodo":"Agosto 25","Followers":25531.0,"Δ":952.0,"Reach":143889.0,"Post":20.0,"Contenuti":161.0,"Engagement":7.1,"Condivisioni":340.0,"Reazioni (likes)":7967.0},{"Periodo":"Settembre 25","Followers":26219.0,"Δ":688.0,"Reach":185090.0,"Post":21.0,"Contenuti":209.0,"Engagement":7.0,"Condivisioni":1575.0,"Reazioni (likes)":9339.0},{"Periodo":"Ottobre 25","Followers":26748.0,"Δ":529.0,"Reach":156108.0,"Post":22.0,"Contenuti":197.0,"Engagement":6.2,"Condivisioni":1581.0,"Reazioni (likes)":7542.0},{"Periodo":"Novembre 25","Followers":27547.0,"Δ":799.0,"Reach":176497.0,"Post":17.0,"Contenuti":210.0,"Engagement":8.09,"Condivisioni":1562.0,"Reazioni (likes)":8925.0},{"Periodo":"Dicembre 25","Followers":28441.0,"Δ":894.0,"Reach":251713.0,"Post":16.0,"Contenuti":162.0,"Engagement":7.66,"Condivisioni":2503.0,"Reazioni (likes)":10555.0},{"Periodo":"Gennaio 26","Followers":28901.0,"Δ":460.0,"Reach":168845.0,"Post":21.0,"Contenuti":170.0,"Engagement":7.96,"Condivisioni":1177.0,"Reazioni (likes)":10346.0},{"Periodo":"Febbraio 26","Followers":29343.0,"Δ":442.0,"Reach":151336.0,"Post":19.0,"Contenuti":212.0,"Engagement":6.33,"Condivisioni":708.0,"Reazioni (likes)":6772.0},{"Periodo":"Marzo 26","Followers":29971.0,"Δ":628.0,"Reach":236956.0,"Post":19.0,"Contenuti":235.0,"Engagement":5.53,"Condivisioni":1495.0,"Reazioni (likes)":10785.0},{"Periodo":"Aprile 26","Followers":30619.0,"Δ":648.0,"Reach":188641.0,"Post":20.0,"Contenuti":250.0,"Engagement":6.65,"Condivisioni":2271.0,"Reazioni (likes)":9104.0},{"Periodo":"Maggio 26","Followers":31205.0,"Δ":586.0,"Reach":178066.0,"Post":18.0,"Contenuti":218.0,"Engagement":6.62,"Condivisioni":1324.0,"Reazioni (likes)":7452.0},{"Periodo":"Giugno 26","Followers":31891.0,"Δ":686.0,"Reach":243083.0,"Post":19.0,"Contenuti":234.0,"Engagement":6.13,"Condivisioni":1929.0,"Reazioni (likes)":10705.0}],"li":[{"Periodo":"Settembre 24","Followers":null,"Δ":null,"Reach":26407.0,"Click":4171.0,"Contenuti":8.0,"Impressioni":63867.0,"Engagement":7.2,"Condivisioni":77.0,"Reazioni (likes)":1061.0,"Commenti":17.0},{"Periodo":"Ottobre 24","Followers":null,"Δ":null,"Reach":34579.0,"Click":18525.0,"Contenuti":12.0,"Impressioni":58941.0,"Engagement":21.14,"Condivisioni":65.0,"Reazioni (likes)":854.0,"Commenti":16.0},{"Periodo":"Novembre 24","Followers":9482.0,"Δ":null,"Reach":null,"Click":4187.0,"Contenuti":11.0,"Impressioni":44553.0,"Engagement":13.12,"Condivisioni":58.0,"Reazioni (likes)":803.0,"Commenti":11.0},{"Periodo":"Dicembre 24","Followers":9753.0,"Δ":273.0,"Reach":32471.0,"Click":14276.0,"Contenuti":10.0,"Impressioni":62050.0,"Engagement":27.02,"Condivisioni":56.0,"Reazioni (likes)":1086.0,"Commenti":113.0},{"Periodo":"Gennaio 25","Followers":10134.0,"Δ":379.0,"Reach":33447.0,"Click":33220.0,"Contenuti":9.0,"Impressioni":61028.0,"Engagement":53.17,"Condivisioni":38.0,"Reazioni (likes)":962.0,"Commenti":15.0},{"Periodo":"Febbraio 25","Followers":10488.0,"Δ":355.0,"Reach":26686.0,"Click":21018.0,"Contenuti":9.0,"Impressioni":35993.0,"Engagement":47.06,"Condivisioni":61.0,"Reazioni (likes)":622.0,"Commenti":18.0},{"Periodo":"Marzo 25","Followers":10961.0,"Δ":471.0,"Reach":31935.0,"Click":24418.0,"Contenuti":14.0,"Impressioni":48896.0,"Engagement":55.11,"Condivisioni":93.0,"Reazioni (likes)":1207.0,"Commenti":21.0},{"Periodo":"Aprile 25","Followers":11236.0,"Δ":275.0,"Reach":19896.0,"Click":11407.0,"Contenuti":8.0,"Impressioni":27243.0,"Engagement":33.83,"Condivisioni":38.0,"Reazioni (likes)":391.0,"Commenti":5.0},{"Periodo":"Maggio 25","Followers":11522.0,"Δ":286.0,"Reach":23122.0,"Click":9062.0,"Contenuti":9.0,"Impressioni":34292.0,"Engagement":28.01,"Condivisioni":28.0,"Reazioni (likes)":514.0,"Commenti":19.0},{"Periodo":"Giugno 25","Followers":11771.0,"Δ":249.0,"Reach":22622.0,"Click":25546.0,"Contenuti":9.0,"Impressioni":36585.0,"Engagement":63.29,"Condivisioni":48.0,"Reazioni (likes)":525.0,"Commenti":9.0},{"Periodo":"Luglio 25","Followers":12094.0,"Δ":323.0,"Reach":33429.0,"Click":36388.0,"Contenuti":11.0,"Impressioni":56519.0,"Engagement":48.74,"Condivisioni":55.0,"Reazioni (likes)":838.0,"Commenti":20.0},{"Periodo":"Agosto 25","Followers":12465.0,"Δ":371.0,"Reach":38139.0,"Click":6368.0,"Contenuti":5.0,"Impressioni":46315.0,"Engagement":28.5,"Condivisioni":55.0,"Reazioni (likes)":1005.0,"Commenti":12.0},{"Periodo":"Settembre 25","Followers":12801.0,"Δ":336.0,"Reach":25733.0,"Click":19425.0,"Contenuti":8.0,"Impressioni":40776.0,"Engagement":42.95,"Condivisioni":88.0,"Reazioni (likes)":730.0,"Commenti":18.0},{"Periodo":"Ottobre 25","Followers":13265.0,"Δ":464.0,"Reach":48488.0,"Click":30472.0,"Contenuti":18.0,"Impressioni":94033.0,"Engagement":31.73,"Condivisioni":147.0,"Reazioni (likes)":1816.0,"Commenti":34.0},{"Periodo":"Novembre 25","Followers":13659.0,"Δ":394.0,"Reach":36904.0,"Click":23618.0,"Contenuti":8.0,"Impressioni":44571.0,"Engagement":38.95,"Condivisioni":72.0,"Reazioni (likes)":760.0,"Commenti":8.0},{"Periodo":"Dicembre 25","Followers":13892.0,"Δ":233.0,"Reach":33559.0,"Click":28249.0,"Contenuti":8.0,"Impressioni":null,"Engagement":42.91,"Condivisioni":68.0,"Reazioni (likes)":1211.0,"Commenti":17.0},{"Periodo":"Gennaio 26","Followers":14288.0,"Δ":396.0,"Reach":57097.0,"Click":36002.0,"Contenuti":7.0,"Impressioni":84602.0,"Engagement":64.03,"Condivisioni":75.0,"Reazioni (likes)":1660.0,"Commenti":39.0},{"Periodo":"Febbraio 26","Followers":14507.0,"Δ":219.0,"Reach":34397.0,"Click":30297.0,"Contenuti":11.0,"Impressioni":59039.0,"Engagement":37.24,"Condivisioni":102.0,"Reazioni (likes)":802.0,"Commenti":7.0},{"Periodo":"Marzo 26","Followers":14867.0,"Δ":360.0,"Reach":52683.0,"Click":46863.0,"Contenuti":12.0,"Impressioni":89313.0,"Engagement":48.51,"Condivisioni":107.0,"Reazioni (likes)":1610.0,"Commenti":21.0},{"Periodo":"Aprile 26","Followers":15182.0,"Δ":315.0,"Reach":38174.0,"Click":53735.0,"Contenuti":11.0,"Impressioni":74516.0,"Engagement":60.72,"Condivisioni":139.0,"Reazioni (likes)":1328.0,"Commenti":17.0},{"Periodo":"Maggio 26","Followers":15491.0,"Δ":309.0,"Reach":32704.0,"Click":31591.0,"Contenuti":6.0,"Impressioni":40403.0,"Engagement":65.69,"Condivisioni":48.0,"Reazioni (likes)":608.0,"Commenti":5.0},{"Periodo":"Giugno 26","Followers":15793.0,"Δ":302.0,"Reach":41121.0,"Click":37083.0,"Contenuti":13.0,"Impressioni":68901.0,"Engagement":45.76,"Condivisioni":83.0,"Reazioni (likes)":1307.0,"Commenti":16.0}],"wa":[{"Periodo":"Gennaio","Account reached":1712.0,"Account reached | Followers":1600.0,"Account reached | Non-Followers":96.0,"Net follows":62.0,"Follows":80.0,"Unfollows":18.0,"Followers":2491.0,"Δ":2.55},{"Periodo":"Febbraio","Account reached":1738.0,"Account reached | Followers":1600.0,"Account reached | Non-Followers":88.0,"Net follows":23.0,"Follows":58.0,"Unfollows":35.0,"Followers":2515.0,"Δ":0.92},{"Periodo":"Marzo","Account reached":1866.0,"Account reached | Followers":1700.0,"Account reached | Non-Followers":125.0,"Net follows":86.0,"Follows":119.0,"Unfollows":33.0,"Followers":2603.0,"Δ":3.42},{"Periodo":"Aprile","Account reached":2047.0,"Account reached | Followers":1800.0,"Account reached | Non-Followers":206.0,"Net follows":117.0,"Follows":177.0,"Unfollows":60.0,"Followers":2724.0,"Δ":4.49},{"Periodo":"Maggio","Account reached":2316.0,"Account reached | Followers":1800.0,"Account reached | Non-Followers":418.0,"Net follows":225.0,"Follows":318.0,"Unfollows":93.0,"Followers":2930.0,"Δ":8.32},{"Periodo":"Giugno","Account reached":3438.0,"Account reached | Followers":2100.0,"Account reached | Non-Followers":1300.0,"Net follows":312.0,"Follows":479.0,"Unfollows":167.0,"Followers":3224.0,"Δ":10.71},{"Periodo":"Luglio","Account reached":2616.0,"Account reached | Followers":2200.0,"Account reached | Non-Followers":336.0,"Net follows":286.0,"Follows":426.0,"Unfollows":140.0,"Followers":3527.0,"Δ":8.82},{"Periodo":"Agosto","Account reached":3365.0,"Account reached | Followers":2700.0,"Account reached | Non-Followers":570.0,"Net follows":559.0,"Follows":720.0,"Unfollows":161.0,"Followers":4086.0,"Δ":15.85},{"Periodo":"Ottobre","Account reached":3639.0,"Account reached | Followers":2700.0,"Account reached | Non-Followers":917.0,"Net follows":192.0,"Follows":385.0,"Unfollows":193.0,"Followers":4602.0,"Δ":4.35},{"Periodo":"Novembre","Account reached":4029.0,"Account reached | Followers":3000.0,"Account reached | Non-Followers":1000.0,"Net follows":375.0,"Follows":591.0,"Unfollows":216.0,"Followers":4985.0,"Δ":8.13},{"Periodo":"Dicembre","Account reached":3136.0,"Account reached | Followers":2900.0,"Account reached | Non-Followers":220.0,"Net follows":83.0,"Follows":182.0,"Unfollows":99.0,"Followers":5063.0,"Δ":1.67},{"Periodo":"Gennaio 26","Account reached":3447.0,"Account reached | Followers":3000.0,"Account reached | Non-Followers":408.0,"Net follows":141.0,"Follows":236.0,"Unfollows":95.0,"Followers":5210.0,"Δ":2.78},{"Periodo":"Febbraio 26","Account reached":3336.0,"Account reached | Followers":3000.0,"Account reached | Non-Followers":272.0,"Net follows":205.0,"Follows":289.0,"Unfollows":84.0,"Followers":5405.0,"Δ":3.94},{"Periodo":"Marzo 26","Account reached":3293.0,"Account reached | Followers":3000.0,"Account reached | Non-Followers":236.0,"Net follows":93.0,"Follows":193.0,"Unfollows":100.0,"Followers":5492.0,"Δ":1.72},{"Periodo":"Aprile 26","Account reached":4175.0,"Account reached | Followers":3200.0,"Account reached | Non-Followers":972.0,"Net follows":230.0,"Follows":339.0,"Unfollows":109.0,"Followers":5737.0,"Δ":4.18},{"Periodo":"Maggio 26","Account reached":4435.0,"Account reached | Followers":3300.0,"Account reached | Non-Followers":1000.0,"Net follows":301.0,"Follows":401.0,"Unfollows":100.0,"Followers":6024.0,"Δ":5.26},{"Periodo":"Giugno 26","Account reached":4524.0,"Account reached | Followers":3700.0,"Account reached | Non-Followers":804.0,"Net follows":332.0,"Follows":448.0,"Unfollows":116.0,"Followers":6366.0,"Δ":5.5}]}
+;
+
+let CHARTS = {};
+
+function showDebug(msg){
+  const el = document.getElementById('debugBanner');
+  if(!el) return;
+  el.style.display = 'block';
+  el.textContent = 'Errore tecnico: ' + msg;
+}
+window.addEventListener('error', function(e){
+  const msg = (e.message && e.message !== 'Script error.') ? e.message : 'errore nello script esterno (Chart.js) — prova a ricaricare la pagina';
+  showDebug(msg + (e.filename ? ' — ' + e.filename.split('/').pop() + ':' + e.lineno : ''));
+});
+window.addEventListener('unhandledrejection', function(e){
+  showDebug((e.reason && e.reason.message) ? e.reason.message : String(e.reason));
+});
+
+function fmt(n, isPct){
+  if(n===null || n===undefined || isNaN(n)) return '—';
+  const rounded = Math.round(n*100)/100;
+  const formatted = new Intl.NumberFormat('it-IT').format(rounded);
+  return isPct ? formatted+'%' : formatted;
+}
+
+function pctChange(curr, prev){
+  if(curr===null || curr===undefined || prev===null || prev===undefined || prev===0) return null;
+  return ((curr-prev)/Math.abs(prev))*100;
+}
+
+/* Benchmark globali settore pubblico (Hootsuite, Government Social Media Benchmarks 2026).
+   Non esiste un benchmark ufficiale specifico per la PA svizzera: questo è il riferimento
+   internazionale più solido reperibile, usato qui solo come termine di paragone indicativo. */
+const BENCHMARKS = {
+  ig: { engagement: 3.5, label:'Instagram, settore pubblico (globale)' },
+  li: { engagement: 2.7, label:'LinkedIn, settore pubblico (globale)' }
+};
+
+function findPeakMonth(rows){
+  let best = null;
+  for(let i=1;i<rows.length;i++){
+    const a = rows[i]['Followers'], b = rows[i-1]['Followers'];
+    if(a===null||a===undefined||b===null||b===undefined) continue;
+    const diff = a - b;
+    if(best===null || diff>best.diff) best = { diff, index:i, period:rows[i]['Periodo'] };
+  }
+  return best;
+}
+
+/* Efficienza contenuti: quanta resa produce ogni contenuto pubblicato.
+   Non è la stessa cosa per tutti i canali, quindi ogni canale ha la propria definizione. */
+const EFFICIENCY_META = {
+  ig: { label:'Reach per post', isPct:false },
+  li: { label:'Impressioni per contenuto', isPct:false },
+  wa: { label:'Tasso di scoperta (non-follower)', isPct:true }
+};
+
+function computeEfficiency(key, row){
+  if(!row) return null;
+  if(key==='ig'){
+    if(row['Reach']!=null && row['Post']) return Math.round(row['Reach']/row['Post']);
+    return null;
+  }
+  if(key==='li'){
+    if(row['Impressioni']!=null && row['Contenuti']) return Math.round(row['Impressioni']/row['Contenuti']);
+    return null;
+  }
+  if(key==='wa'){
+    const tot = row['Account reached'], nonFoll = row['Account reached | Non-Followers'];
+    if(tot!=null && nonFoll!=null && tot!==0) return (nonFoll/tot)*100;
+    return null;
+  }
+  return null;
+}
+
+/* Indice di performance: confronta il mese corrente con la MEDIA STORICA dello stesso
+   canale su tre dimensioni (crescita, engagement, efficienza contenuti) — mai un canale
+   contro un altro, perché engagement e reach non sono calcolati allo stesso modo ovunque.
+   1.0 = in linea con la propria media, >1 = sopra la propria media, <1 = sotto. */
+function computePerformanceIndex(key){
+  const rows = RAW_DATA[key];
+  if(!rows || rows.length<4) return null;
+  const last = rows[rows.length-1];
+  const history = rows.slice(0,-1);
+
+  function ratio(current, historyVals){
+    const valid = historyVals.filter(v=>v!==null && v!==undefined && isFinite(v));
+    if(current===null || current===undefined || !isFinite(current) || !valid.length) return null;
+    const avg = valid.reduce((a,b)=>a+b,0)/valid.length;
+    if(!avg) return null;
+    return current/avg;
+  }
+
+  const engKey = CHANNELS[key].pctKeys[0];
+  const rEngagement = ratio(last[engKey], history.map(r=>r[engKey]));
+  const rGrowth = ratio(last['Δ'], history.map(r=>r['Δ']));
+  const rEfficiency = ratio(computeEfficiency(key,last), history.map(r=>computeEfficiency(key,r)));
+
+  const parts = [rEngagement, rGrowth, rEfficiency].filter(v=>v!==null);
+  if(!parts.length) return null;
+  return parts.reduce((a,b)=>a+b,0)/parts.length;
+}
+
+function computeHealth(key){
+  const idx = computePerformanceIndex(key);
+  if(idx===null) return { emoji:'⚪', label:'dati insufficienti', cls:'grey' };
+  if(idx >= 1.1) return { emoji:'🟢', label:'sopra la propria media', cls:'green' };
+  if(idx < 0.85) return { emoji:'🔴', label:'sotto la propria media', cls:'red' };
+  return { emoji:'🟡', label:'in linea con la propria media', cls:'yellow' };
+}
+
+function computeEfficiencyMomentum(key){
+  const vals = RAW_DATA[key].map(r=>computeEfficiency(key,r)).filter(v=>v!==null && v!==undefined);
+  if(vals.length<6) return null;
+  const recent = vals.slice(-3), prior = vals.slice(-6,-3);
+  const avgRecent = recent.reduce((a,b)=>a+b,0)/recent.length;
+  const avgPrior = prior.reduce((a,b)=>a+b,0)/prior.length;
+  if(!avgPrior) return null;
+  const change = (avgRecent-avgPrior)/Math.abs(avgPrior);
+  if(change > 0.15) return { label:'in miglioramento', cls:'up' };
+  if(change < -0.15) return { label:'in peggioramento', cls:'down' };
+  return { label:'stabile', cls:'' };
+}
+
+function generateMonthComment(key){
+  const rows = RAW_DATA[key];
+  if(!rows || rows.length<2) return '';
+  const last = rows[rows.length-1], prev = rows[rows.length-2];
+  const parts = [];
+
+  // 1. Engagement — la qualità dell'interazione viene prima del numero grezzo
+  const engKey = CHANNELS[key].pctKeys[0];
+  const engDiff = (last[engKey]!=null && prev[engKey]!=null) ? last[engKey]-prev[engKey] : null;
+  if(engDiff!==null && Math.abs(engDiff) >= 0.5){
+    parts.push(`L'engagement è ${engDiff>0?'salito':'sceso'} di <b>${fmt(Math.abs(engDiff))}</b> punti percentuali rispetto al mese precedente (ora al <b>${fmt(last[engKey],true)}</b>).`);
+  }
+
+  // 2. Produzione contenuti ed efficienza (ig/li) o tasso di scoperta (wa)
+  if(key==='ig'){
+    const postsNow = last['Post'], postsPrev = prev['Post'];
+    const contentsNow = last['Contenuti'];
+    const effNow = computeEfficiency(key,last), effPrev = computeEfficiency(key,prev);
+    if(postsNow!=null){
+      let sentence = `Questo mese avete pubblicato <b>${fmt(postsNow)}</b> post`;
+      if(postsPrev!=null){
+        sentence += ` (${postsPrev>postsNow?'in calo':postsPrev<postsNow?'in aumento':'stabili'} rispetto ai ${fmt(postsPrev)} del mese scorso)`;
+      }
+      if(contentsNow!=null){
+        sentence += `, per un totale di <b>${fmt(contentsNow)}</b> contenuti pubblicati incluse le storie`;
+      }
+      if(effNow!=null){
+        sentence += `. La resa media è di <b>${fmt(effNow)}</b> ${EFFICIENCY_META[key].label.toLowerCase()}`;
+        if(effPrev!=null){
+          const effChange = pctChange(effNow, effPrev);
+          if(effChange!==null && Math.abs(effChange)>=5) sentence += ` (${effChange>0?'+':''}${fmt(effChange,true)} vs mese scorso)`;
+        }
+      }
+      parts.push(sentence+'.');
+    }
+  } else if(key==='li'){
+    const contentsNow = last['Contenuti'], contentsPrev = prev['Contenuti'];
+    const effNow = computeEfficiency(key,last), effPrev = computeEfficiency(key,prev);
+    if(contentsNow!=null){
+      let sentence = `Questo mese sono stati pubblicati <b>${fmt(contentsNow)}</b> contenuti`;
+      if(contentsPrev!=null){
+        sentence += ` (${contentsPrev>contentsNow?'in calo':contentsPrev<contentsNow?'in aumento':'stabili'} rispetto ai ${fmt(contentsPrev)} del mese scorso)`;
+      }
+      if(effNow!=null){
+        sentence += `, con una resa media di <b>${fmt(effNow)}</b> ${EFFICIENCY_META[key].label.toLowerCase()}`;
+        if(effPrev!=null){
+          const effChange = pctChange(effNow, effPrev);
+          if(effChange!==null && Math.abs(effChange)>=5) sentence += ` (${effChange>0?'+':''}${fmt(effChange,true)} vs mese scorso)`;
+        }
+      }
+      parts.push(sentence+'.');
+    }
+  } else if(key==='wa'){
+    const effNow = computeEfficiency(key,last), effPrev = computeEfficiency(key,prev);
+    if(effNow!=null){
+      let sentence = `Il tasso di scoperta (persone raggiunte che non erano già follower) è al <b>${fmt(effNow,true)}</b>`;
+      if(effPrev!=null){
+        const d = effNow-effPrev;
+        if(Math.abs(d)>=2) sentence += ` (${d>0?'+':''}${fmt(d)} punti vs mese scorso)`;
+      }
+      parts.push(sentence+'.');
+    }
+  }
+
+  // 3. Follower — citati, ma non come apertura del commento
+  const fDiff = (last['Followers']!=null && prev['Followers']!=null) ? last['Followers']-prev['Followers'] : null;
+  if(fDiff!==null){
+    parts.push(`I follower sono variati di <b>${fDiff>=0?'+':''}${fmt(fDiff)}</b> rispetto al mese precedente.`);
+  }
+
+  return parts.join(' ');
+}
+
+function generateGeneralComment(key){
+  const rows = (RAW_DATA[key]||[]).filter(r=> r['Followers']!==null && r['Followers']!==undefined);
+  if(rows.length<3) return '';
+  const parts = [];
+
+  const bench = BENCHMARKS[key];
+  if(bench){
+    const engKey = CHANNELS[key].pctKeys[0];
+    const engVals = RAW_DATA[key].map(r=>r[engKey]).filter(v=>v!==null && v!==undefined);
+    if(engVals.length){
+      const avgEng = engVals.reduce((a,b)=>a+b,0)/engVals.length;
+      const above = avgEng >= bench.engagement;
+      parts.push(`In media, l'engagement storico (<b>${fmt(avgEng,true)}</b>) è ${above?'sopra':'sotto'} il benchmark globale di settore (${fmt(bench.engagement,true)}).`);
+    }
+  }
+
+  const effMomentum = computeEfficiencyMomentum(key);
+  if(effMomentum){
+    parts.push(`L'efficienza dei contenuti (${EFFICIENCY_META[key].label.toLowerCase()}) è <b>${effMomentum.label}</b> negli ultimi mesi.`);
+  }
+
+  const first = rows[0], last = rows[rows.length-1];
+  const totalGrowth = pctChange(last['Followers'], first['Followers']);
+  if(totalGrowth!==null){
+    parts.push(`I follower sono cresciuti del <b>${fmt(totalGrowth,true)}</b> dal ${first['Periodo']} (da ${fmt(first['Followers'])} a ${fmt(last['Followers'])}); da sola questa cifra non basta a valutare la performance del canale — vanno lette insieme a engagement ed efficienza dei contenuti.`);
+  }
+
+  const momentum = computeMomentum(key);
+  if(momentum){
+    parts.push(`Il ritmo di acquisizione follower è attualmente <b>${momentum.label}</b>.`);
+  }
+
+  const peak = findPeakMonth(RAW_DATA[key]);
+  if(peak && peak.diff>0){
+    parts.push(`Il mese migliore di sempre per crescita follower resta <b>${peak.period}</b> (+${fmt(peak.diff)}).`);
+  }
+
+  return parts.join(' ');
+}
+
+
+
+function computeChannelStats(key){
+  const rows = RAW_DATA[key];
+  if(!rows || rows.length<2) return null;
+  const last = rows[rows.length-1];
+  const prev = rows[rows.length-2];
+  const threeAgo = rows.length>=4 ? rows[rows.length-4] : null;
+  const followerGrowthMoM = pctChange(last['Followers'], prev['Followers']);
+  const followerGrowth3M = threeAgo ? pctChange(last['Followers'], threeAgo['Followers']) : null;
+  const engKey = CHANNELS[key].pctKeys[0];
+  const engagement = last[engKey];
+  const engagementPrev = prev[engKey];
+  const reachChange = pctChange(last['Reach'], prev['Reach']);
+  return { last, prev, followerGrowthMoM, followerGrowth3M, engagement, engagementPrev, reachChange, name: CHANNELS[key].name, key };
+}
+
+function generateInsights(){
+  const stats = Object.keys(CHANNELS).map(computeChannelStats).filter(Boolean);
+  const insights = [];
+
+  // 1. Fastest growing channel this month
+  const byGrowth = stats.filter(s=>s.followerGrowthMoM!==null).sort((a,b)=>b.followerGrowthMoM-a.followerGrowthMoM);
+  if(byGrowth.length){
+    const top = byGrowth[0];
+    if(top.followerGrowthMoM > 0.1){
+      insights.push({icon:'🚀', tone:'up', scope:'mese', html:`<b>${top.name}</b> è il canale cresciuto più velocemente questo mese: follower +${fmt(top.followerGrowthMoM,true)} rispetto al mese scorso.`});
+    }
+  }
+
+  // 2. Follower milestones crossed
+  Object.keys(CHANNELS).forEach(key=>{
+    const s = computeChannelStats(key);
+    if(!s || s.last['Followers']==null || s.prev['Followers']==null) return;
+    const milestones = [1000,2000,3000,5000,6000,8000,10000,15000,20000,25000,30000,40000,50000];
+    milestones.forEach(m=>{
+      if(s.prev['Followers'] < m && s.last['Followers'] >= m){
+        insights.push({icon:'🎉', tone:'up', scope:'mese', html:`<b>${s.name}</b> ha superato i <b>${fmt(m)}</b> follower.`});
+      }
+    });
+  });
+
+  // 3. Best engagement this month
+  const byEng = stats.filter(s=>s.engagement!==null).sort((a,b)=>b.engagement-a.engagement);
+  if(byEng.length){
+    const top = byEng[0];
+    insights.push({icon:'🔥', tone:'neutral', scope:'mese', html:`<b>${top.name}</b> registra l'engagement più alto del mese: <b>${fmt(top.engagement,true)}</b>.`});
+  }
+
+  // 4. Warnings: reach drop > 20%
+  stats.forEach(s=>{
+    if(s.reachChange!==null && s.reachChange < -20){
+      insights.push({icon:'⚠️', tone:'down', scope:'mese', html:`Il reach di <b>${s.name}</b> è calato del <b>${fmt(Math.abs(s.reachChange),true)}</b> rispetto al mese scorso.`});
+    }
+  });
+
+  // 5. Combined audience growth over 3 months
+  const totalGrowth3M = stats.reduce((acc,s)=>{
+    if(s.followerGrowth3M===null) return acc;
+    acc.sum += s.followerGrowth3M; acc.n++; return acc;
+  }, {sum:0,n:0});
+  if(totalGrowth3M.n){
+    const avg = totalGrowth3M.sum/totalGrowth3M.n;
+    insights.push({icon:'📈', tone: avg>=0 ? 'up':'down', scope:'trend', html:`L'audience complessiva sui tre canali è cresciuta in media del <b>${fmt(avg,true)}</b> negli ultimi 3 mesi.`});
+  }
+
+  // 6. All-time growth leader (andamento generale)
+  const totalGrowthAllTime = Object.keys(CHANNELS).map(key=>{
+    const rows = (RAW_DATA[key]||[]).filter(r=> r['Followers']!==null && r['Followers']!==undefined);
+    if(rows.length<3) return null;
+    const g = pctChange(rows[rows.length-1]['Followers'], rows[0]['Followers']);
+    return g===null ? null : { key, name:CHANNELS[key].name, g };
+  }).filter(Boolean).sort((a,b)=>b.g-a.g);
+  if(totalGrowthAllTime.length){
+    const top = totalGrowthAllTime[0];
+    insights.push({icon:'🏆', tone:'up', scope:'trend', html:`<b>${top.name}</b> è il canale con la crescita complessiva più alta da quando viene monitorato: <b>${fmt(top.g,true)}</b>.`});
+  }
+
+  // 7. Momentum callout (andamento generale)
+  Object.keys(CHANNELS).forEach(key=>{
+    const m = computeMomentum(key);
+    if(m && m.cls){
+      insights.push({icon: m.cls==='up'?'⏫':'⏬', tone: m.cls, scope:'trend', html:`Il ritmo di crescita di <b>${CHANNELS[key].name}</b> è <b>${m.label}</b> rispetto ai mesi precedenti.`});
+    }
+  });
+
+  return insights.slice(0,6);
+}
+
+function renderInsights(){
+  const el = document.getElementById('insights');
+  const items = generateInsights();
+  if(!items.length){
+    el.innerHTML = '<div class="insight-card"><p>Non ci sono ancora abbastanza dati storici per generare un riepilogo automatico.</p></div>';
+    return;
+  }
+  el.innerHTML = items.map((it,i)=>`<div class="insight-card tone-${it.tone}" style="animation-delay:${i*70}ms"><span class="icon">${it.icon}</span><div><span class="insight-tag">${it.scope==='mese'?'Questo mese':'Andamento generale'}</span><p>${it.html}</p></div></div>`).join('');
+}
+
+/* ---------------- OVERVIEW CARDS ---------------- */
+function computeMomentum(key){
+  const deltas = RAW_DATA[key].map(r=>r['Δ']).filter(v=>v!==null && v!==undefined);
+  if(deltas.length<6) return null;
+  const recent = deltas.slice(-3), prior = deltas.slice(-6,-3);
+  const avgRecent = recent.reduce((a,b)=>a+b,0)/recent.length;
+  const avgPrior = prior.reduce((a,b)=>a+b,0)/prior.length;
+  if(avgPrior===0) return null;
+  const change = (avgRecent-avgPrior)/Math.abs(avgPrior);
+  if(change > 0.15) return { label:'in accelerazione', icon:'⏫', cls:'up' };
+  if(change < -0.15) return { label:'in rallentamento', icon:'⏬', cls:'down' };
+  return { label:'ritmo stabile', icon:'➡️', cls:'' };
+}
+
+function renderOverview(){
+  const el = document.getElementById('overview');
+  const medals = ['🥇','🥈','🥉'];
+
+  const cards = Object.keys(CHANNELS).map(key=>{
+    const meta = CHANNELS[key];
+    const rows = RAW_DATA[key];
+    const last = rows[rows.length-1];
+    const prev = rows.length>1 ? rows[rows.length-2] : null;
+    const delta = prev ? pctChange(last['Followers'], prev['Followers']) : null;
+    const perfIndex = computePerformanceIndex(key);
+    return { key, meta, rows, last, prev, delta, perfIndex };
+  });
+
+  // Podio: ordina per indice di performance (crescita + engagement + efficienza contenuti
+  // vs la media storica dello stesso canale) — non solo per crescita follower
+  const ranked = [...cards].sort((a,b)=>{
+    if(a.perfIndex===null && b.perfIndex===null) return 0;
+    if(a.perfIndex===null) return 1;
+    if(b.perfIndex===null) return -1;
+    return b.perfIndex - a.perfIndex;
+  });
+  const rankOf = {};
+  ranked.forEach((c,i)=>{ rankOf[c.key] = i; });
+
+  el.innerHTML = ranked.map((c,i)=>{
+    const { key, meta, rows, last, prev, delta, perfIndex } = c;
+    const deltaCls = delta===null ? '' : (delta>=0 ? 'up':'down');
+    const deltaTxt = delta===null ? '—' : (delta>=0?'+':'')+fmt(delta,true);
+    const health = computeHealth(key);
+    const momentum = computeMomentum(key);
+    const momentumHtml = momentum ? '<div class="oc-momentum '+momentum.cls+'">'+momentum.icon+' Ritmo di crescita '+momentum.label+'</div>' : '';
+    const perfHtml = perfIndex!==null ? '<div class="oc-perf" title="Media di crescita, engagement ed efficienza contenuti vs la media storica dello stesso canale">Indice performance: <b>'+Math.round(perfIndex*100)+'%</b> della propria media</div>' : '';
+    const medal = medals[i] || '';
+
+    const spec = CHART_SPECS[key];
+    const secondKey = spec.highlights[0];
+    const isPct = CHANNELS[key].pctKeys.includes(secondKey);
+    const secondVal = last[secondKey];
+    const secondHtml = (secondVal!==null && secondVal!==undefined) ? '<div class="oc-second">'+secondKey+': <b>'+fmt(secondVal,isPct)+'</b></div>' : '';
+
+    const bench = BENCHMARKS[key];
+    let benchHtml = '';
+    if(bench){
+      const engKey = CHANNELS[key].pctKeys[0];
+      const engVal = last[engKey];
+      if(engVal!==null && engVal!==undefined){
+        const diff = engVal - bench.engagement;
+        const cls = diff>=0 ? 'up' : 'down';
+        const sign = diff>=0 ? '+' : '';
+        benchHtml = '<div class="oc-bench '+cls+'">vs benchmark PA: '+sign+fmt(diff)+' pt</div>';
+      }
+    }
+
+    return `<div class="overview-card" tabindex="0" role="button" data-tab="${key}" style="animation-delay:${i*70}ms">
+      <div class="oc-top">
+        <div class="oc-name">${medal?('<span class="oc-medal">'+medal+'</span>'):''}<span class="oc-dot" style="background:${meta.color}"></span>${meta.name}<span class="health-badge ${health.cls}" title="${health.label}">${health.emoji}</span></div>
+        <div class="oc-delta ${deltaCls}">${deltaTxt}</div>
+      </div>
+      <div class="oc-value">${fmt(last['Followers'])}</div>
+      <div class="oc-label">follower · ${last['Periodo']}</div>
+      ${perfHtml}
+      ${secondHtml}
+      ${benchHtml}
+      <div class="oc-spark-wrap"><canvas id="spark-${key}"></canvas></div>
+      ${momentumHtml}
+    </div>`;
+  }).join('');
+
+  document.querySelectorAll('.overview-card').forEach(card=>{
+    card.addEventListener('click', ()=>activateTab(card.dataset.tab));
+    card.addEventListener('keydown', (e)=>{ if(e.key==='Enter') activateTab(card.dataset.tab); });
+  });
+
+  Object.keys(CHANNELS).forEach(key=>{
+    const rows = RAW_DATA[key].slice(-6);
+    const ctx = document.getElementById('spark-'+key);
+    if(!ctx || typeof Chart==='undefined') return;
+    try{
+      new Chart(ctx, {
+        type:'bar',
+        data:{ labels:rows.map(r=>r['Periodo']), datasets:[{ data:rows.map(r=>r['Δ']), backgroundColor:CHANNELS[key].color+'CC', borderRadius:2 }] },
+        options:{ responsive:true, maintainAspectRatio:false,
+          plugins:{ legend:{display:false}, tooltip:{ enabled:true, callbacks:{
+            title:(items)=> items[0].label,
+            label:(ctx)=> ' Nuovi follower: '+fmt(ctx.parsed.y)
+          }, bodyFont:{family:'IBM Plex Mono', size:11}, titleFont:{family:'IBM Plex Mono', size:11} } },
+          scales:{ x:{display:false}, y:{display:false} } }
+      });
+    }catch(e){ showDebug('sparkline '+key+': '+e.message); }
+  });
+}
+
+/* ---------------- TABS ---------------- */
+function activateTab(key){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.tab===key));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active', p.id==='panel-'+key));
+  window.scrollTo({top: document.getElementById('tabs').offsetTop - 20, behavior:'smooth'});
+}
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click', ()=>activateTab(tab.dataset.tab));
+});
+
+/* ---------------- CHANNEL DETAIL ---------------- */
+const CHART_SPECS = {
+  ig: { hero:'Followers', highlights:['Engagement'],
+        b:{ title:'Reach vs Engagement', sub:'Barre = Reach (asse sinistro) · Linea = Engagement % (asse destro)', bars:'Reach', line:'Engagement', lineIsPct:true, yLabel:'Reach', y1Label:'Engagement %' } },
+  li: { hero:'Followers', highlights:['Engagement'],
+        b:{ title:'Impressioni vs Click', sub:'Barre = Impressioni (asse sinistro) · Linea = Click (asse destro)', bars:'Impressioni', line:'Click', lineIsPct:false, yLabel:'Impressioni', y1Label:'Click' } },
+  wa: { hero:'Followers', highlights:['Net follows'],
+        b:{ title:'Follows vs Unfollows', sub:'Composizione della crescita netta mese per mese', diverging:true, pos:'Follows', neg:'Unfollows', yLabel:'Follows / Unfollows' } }
+};
+
+const RANGE_STATE = { ig:'12', li:'12', wa:'12' };
+const RANGE_OPTIONS = [ ['3','3M'], ['6','6M'], ['12','12M'], ['all','Tutto'] ];
+
+function getRangeRows(key){
+  const rows = RAW_DATA[key];
+  const range = RANGE_STATE[key];
+  if(range==='all') return rows;
+  return rows.slice(-parseInt(range));
+}
+
+function setRange(key, range){
+  RANGE_STATE[key] = range;
+  renderChannel(key);
+}
+
+function renderChannel(key){
+  const rows = RAW_DATA[key];
+  const meta = CHANNELS[key];
+  const spec = CHART_SPECS[key];
+  const contentEl = document.getElementById('content-'+key);
+  if(!rows || !rows.length){
+    contentEl.innerHTML = '<div style="padding:40px;text-align:center;color:var(--ink-faint);">Nessun dato per questo canale.</div>';
+    return;
+  }
+  const periodField = 'Periodo';
+  const last = rows[rows.length-1];
+  const prev = rows.length>1 ? rows[rows.length-2] : null;
+  const kpis = meta.kpis;
+  const color = meta.color;
+
+  function deltaBlock(k, size){
+    const isPct = meta.pctKeys.includes(k);
+    const val = last[k];
+    if(!prev || val===null || val===undefined || prev[k]===null || prev[k]===undefined) return '';
+    const diff = val - prev[k];
+    const cls = diff>0 ? 'up' : (diff<0 ? 'down' : '');
+    const sign = diff>0 ? '+' : '';
+    return '<div class="kpi-delta '+cls+'">'+sign+fmt(diff, isPct)+' vs prec.</div>';
+  }
+
+  // --- Commento narrativo ---
+  const health = computeHealth(key);
+  const monthComment = generateMonthComment(key);
+  const generalComment = generateGeneralComment(key);
+  const bench = BENCHMARKS[key];
+  let commentHtml = '<div class="channel-comment">';
+  commentHtml += '<div class="cc-head"><strong>Come sta andando</strong><span class="health-badge '+health.cls+'">'+health.emoji+' '+health.label+'</span></div>';
+  commentHtml += '<div class="cc-section"><span class="cc-tag">Questo mese</span><p>'+ (monthComment || 'Non ci sono ancora abbastanza dati per un confronto mensile.') +'</p></div>';
+  commentHtml += '<div class="cc-section"><span class="cc-tag">Andamento generale</span><p>'+ (generalComment || 'Servono più mesi di dati per un quadro storico affidabile.') +'</p></div>';
+  if(bench){
+    commentHtml += '<div class="benchmark-note">Benchmark engagement rate: '+bench.label+', Hootsuite 2026 — dato globale indicativo, non esiste un benchmark ufficiale specifico per la PA svizzera.</div>';
+  }
+  commentHtml += '</div>';
+
+
+  // --- Hero + highlight row (tre KPI equivalenti: follower, qualità, efficienza contenuti) ---
+  let heroHtml = '<div class="kpi-hero-row">';
+  heroHtml += '<div class="kpi-hero" style="border-top-color:'+color+'"><div class="kpi-label">Follower</div><div class="kpi-value">'+fmt(last[spec.hero])+'</div>'+deltaBlock(spec.hero)+'<div class="kpi-sub">'+last[periodField]+'</div></div>';
+  spec.highlights.forEach(k=>{
+    if(!kpis.includes(k)) return;
+    const isPct = meta.pctKeys.includes(k);
+    heroHtml += '<div class="kpi-highlight" style="border-top-color:'+color+'"><div class="kpi-label">'+k+'</div><div class="kpi-value">'+fmt(last[k], isPct)+'</div>'+deltaBlock(k)+'</div>';
+  });
+  const effMeta = EFFICIENCY_META[key];
+  const effNow = computeEfficiency(key, last);
+  const effPrevVal = prev ? computeEfficiency(key, prev) : null;
+  let effDeltaHtml = '';
+  if(effNow!==null && effPrevVal!==null){
+    const d = effNow - effPrevVal;
+    const cls = d>0 ? 'up' : (d<0 ? 'down' : '');
+    const sign = d>0 ? '+' : '';
+    effDeltaHtml = '<div class="kpi-delta '+cls+'">'+sign+fmt(d, effMeta.isPct)+' vs prec.</div>';
+  }
+  heroHtml += '<div class="kpi-highlight" style="border-top-color:'+color+'"><div class="kpi-label">'+effMeta.label+'</div><div class="kpi-value">'+fmt(effNow, effMeta.isPct)+'</div>'+effDeltaHtml+'</div>';
+  heroHtml += '</div>';
+
+  // --- Secondary metrics row ---
+  const secondaryKeys = kpis.filter(k=> k!==spec.hero && !spec.highlights.includes(k));
+  let secHtml = '<div class="kpi-secondary-row">';
+  secondaryKeys.forEach(k=>{
+    const isPct = meta.pctKeys.includes(k);
+    secHtml += '<div class="kpi-secondary"><div class="kpi-label">'+k+'</div><div class="kpi-value">'+fmt(last[k], isPct)+'</div>'+deltaBlock(k)+'</div>';
+  });
+  secHtml += '</div>';
+
+
+  // --- Charts (rispettano il filtro periodo selezionato) ---
+  const chartRows = getRangeRows(key);
+  const peak = findPeakMonth(chartRows);
+  const peakNote = (peak && peak.diff>0) ? '<p class="chart-peak-note">🏆 Miglior mese nel periodo mostrato: <b>'+peak.period+'</b> (+'+fmt(peak.diff)+' follower)</p>' : '';
+
+  let rangeHtml = '<div class="range-filter">';
+  RANGE_OPTIONS.forEach(([val,label])=>{
+    const active = RANGE_STATE[key]===val ? ' active' : '';
+    rangeHtml += '<button class="range-pill'+active+'" data-range="'+val+'" data-channel="'+key+'">'+label+'</button>';
+  });
+  rangeHtml += '</div>';
+
+  let chartHtml = rangeHtml + '<div class="chart-row">';
+  chartHtml += '<div class="chart-box"><h3>Follower nel tempo</h3>'+peakNote+'<div class="chart-canvas-wrap"><canvas id="chart-'+key+'-a"></canvas></div></div>';
+  chartHtml += '<div class="chart-box"><h3>'+spec.b.title+'</h3><p class="chart-sub">'+spec.b.sub+'</p><div class="chart-canvas-wrap"><canvas id="chart-'+key+'-b"></canvas></div></div>';
+  chartHtml += '</div>';
+
+  let tableHtml = '<details class="data-table"><summary>Mostra tabella dati storici (' + rows.length + ' periodi)</summary><div class="table-wrap"><table><thead><tr><th>Periodo</th>';
+  kpis.forEach(k=>{ tableHtml += '<th>'+k+'</th>'; });
+  tableHtml += '</tr></thead><tbody>';
+  rows.forEach(r=>{
+    tableHtml += '<tr><td>'+(r[periodField]||'')+'</td>';
+    kpis.forEach(k=>{
+      const isPct = meta.pctKeys.includes(k);
+      tableHtml += '<td>'+fmt(r[k], isPct)+'</td>';
+    });
+    tableHtml += '</tr>';
+  });
+  tableHtml += '</tbody></table></div></details>';
+
+  contentEl.innerHTML = commentHtml + heroHtml + secHtml + chartHtml + tableHtml;
+
+  if(typeof Chart === 'undefined'){
+    const boxA = document.getElementById('chart-'+key+'-a').closest('.chart-box');
+    const boxB = document.getElementById('chart-'+key+'-b').closest('.chart-box');
+    if(boxA) boxA.innerHTML = '<p style="color:var(--ink-faint);font-size:12px;">Grafici non disponibili al momento.</p>';
+    if(boxB) boxB.innerHTML = '';
+    return;
+  }
+
+  const labels = chartRows.map(r=>r[periodField]);
+  const peakIndex = peak ? peak.index : -1;
+  const pointColors = chartRows.map((_,i)=> i===peakIndex ? '#B9832A' : color);
+  const pointRadii = chartRows.map((_,i)=> i===peakIndex ? 5.5 : 2.5);
+  const AXIS_COLOR = '#8A93A0';
+  const axisTitle = (text)=>({ display:true, text, font:{size:10, family:'IBM Plex Mono'}, color:AXIS_COLOR });
+
+  if(CHARTS[key+'a']) CHARTS[key+'a'].destroy();
+  if(CHARTS[key+'b']) CHARTS[key+'b'].destroy();
+
+  try{
+    CHARTS[key+'a'] = new Chart(document.getElementById('chart-'+key+'-a'), {
+      type:'line',
+      data:{ labels, datasets:[{ label:'Follower', data:chartRows.map(r=>r[spec.hero]), borderColor:color, backgroundColor:color+'1F', tension:0.3, fill:true, pointRadius:pointRadii, pointBackgroundColor:pointColors, pointBorderColor:pointColors }] },
+      options:{ responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(ctx)=> ' Follower: '+fmt(ctx.parsed.y) } } },
+        scales:{ y:{ beginAtZero:false, grid:{color:'#EEF1EE'}, title:axisTitle('Follower') }, x:{grid:{display:false}} } }
+    });
+
+    if(spec.b.diverging){
+      CHARTS[key+'b'] = new Chart(document.getElementById('chart-'+key+'-b'), {
+        type:'bar',
+        data:{ labels, datasets:[
+          { label:spec.b.pos, data:chartRows.map(r=>r[spec.b.pos]), backgroundColor:color+'CC', borderRadius:3 },
+          { label:spec.b.neg, data:chartRows.map(r=> r[spec.b.neg]!==null && r[spec.b.neg]!==undefined ? -Math.abs(r[spec.b.neg]) : null), backgroundColor:'#C4432B99', borderRadius:3 }
+        ]},
+        options:{ responsive:true, maintainAspectRatio:false,
+          plugins:{
+            legend:{display:true, position:'bottom', labels:{boxWidth:10, font:{size:10.5, family:'IBM Plex Mono'}}},
+            tooltip:{ callbacks:{ label:(ctx)=> ' '+ctx.dataset.label+': '+fmt(Math.abs(ctx.parsed.y)) } }
+          },
+          scales:{ x:{grid:{display:false}}, y:{ grid:{color:'#EEF1EE'}, ticks:{ callback:v=>fmt(Math.abs(v)) }, title:axisTitle(spec.b.yLabel) } }
+        }
+      });
+    } else {
+      const barKey = spec.b.bars, lineKey = spec.b.line;
+      const datasets = [
+        { type:'bar', label:barKey, data:chartRows.map(r=>r[barKey]), backgroundColor:color+'99', borderRadius:3, yAxisID:'y' },
+        { type:'line', label:lineKey, data:chartRows.map(r=>r[lineKey]), borderColor:'#B9832A', backgroundColor:'#B9832A', tension:0.3, pointRadius:2.5, borderWidth:2, yAxisID:'y1' }
+      ];
+      if(bench && spec.b.lineIsPct){
+        datasets.push({ type:'line', label:'Benchmark Engagement PA (globale) '+fmt(bench.engagement,true), data:chartRows.map(()=>bench.engagement), borderColor:AXIS_COLOR, borderDash:[6,4], borderWidth:1.5, pointRadius:0, yAxisID:'y1' });
+      }
+      CHARTS[key+'b'] = new Chart(document.getElementById('chart-'+key+'-b'), {
+        type:'bar',
+        data:{ labels, datasets },
+        options:{ responsive:true, maintainAspectRatio:false,
+          plugins:{
+            legend:{display:true, position:'bottom', labels:{boxWidth:10, font:{size:10.5, family:'IBM Plex Mono'}}},
+            tooltip:{ callbacks:{ label:(ctx)=>{
+              const isPctLine = ctx.dataset.yAxisID==='y1' && spec.b.lineIsPct;
+              return ' '+ctx.dataset.label+': '+fmt(ctx.parsed.y, isPctLine);
+            } } }
+          },
+          scales:{
+            y:{ position:'left', beginAtZero:true, grid:{color:'#EEF1EE'}, title:axisTitle(spec.b.yLabel) },
+            y1:{ position:'right', beginAtZero:true, grid:{drawOnChartArea:false}, ticks:{ callback:v=> spec.b.lineIsPct ? v+'%' : v }, title:axisTitle(spec.b.y1Label) },
+            x:{grid:{display:false}}
+          }
+        }
+      });
+    }
+  }catch(e){
+    showDebug('grafico '+key+': '+e.message);
+  }
+
+  contentEl.querySelectorAll('.range-pill').forEach(btn=>{
+    btn.addEventListener('click', ()=> setRange(btn.dataset.channel, btn.dataset.range));
+  });
+}
+
+try{ renderInsights(); }catch(e){ showDebug('insight: '+e.message); }
+try{ renderOverview(); }catch(e){ showDebug('overview: '+e.message); }
+Object.keys(CHANNELS).forEach(key=>{
+  try{ renderChannel(key); }catch(e){ showDebug('canale '+key+': '+e.message); }
+});
+</script>
+
+</body>
+</html>
